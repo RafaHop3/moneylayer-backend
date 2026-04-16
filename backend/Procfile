@@ -1,0 +1,9 @@
+# MoneyLayer — Procfile para Railway / Render / Heroku
+# Orbe Systems
+
+# Serviço principal: FastAPI via Uvicorn
+web: uvicorn main:app --host 0.0.0.0 --port $PORT
+
+# Worker Celery + Beat integrado (ideal para escala pequena / cooperativa)
+# Para alta escala: separar em dois workers individuais
+worker: celery -A celery_worker worker --beat --loglevel=info -Q default,pix,whatsapp --concurrency=2

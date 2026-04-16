@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoneyLayer Admin — Orbe Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #070b14;
+  --bg2: #0d1220;
+  --bg3: #111827;
+  --border: rgba(99,179,237,0.12);
+  --border2: rgba(99,179,237,0.22);
+  --primary: #4f9cf9;
+  --primary-glow: rgba(79,156,249,0.18);
+  --accent: #7c3aed;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --text3: #475569;
+  --sidebar-w: 240px;
+  --radius: 10px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+::selection{background:var(--primary);color:#fff}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ── LOGIN SCREEN ── */
+#login-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:999;background-image:radial-gradient(ellipse at 60% 20%,rgba(79,156,249,0.06) 0%,transparent 60%),radial-gradient(ellipse at 20% 80%,rgba(124,58,237,0.06) 0%,transparent 60%)}
+.login-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:44px 40px;width:400px;box-shadow:0 24px 64px rgba(0,0,0,0.6)}
+.login-logo{text-align:center;margin-bottom:32px}
+.login-logo .logo-icon{width:52px;height:52px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:12px;box-shadow:0 8px 24px var(--primary-glow)}
+.login-logo h1{font-size:22px;font-weight:700;letter-spacing:-0.3px}
+.login-logo p{color:var(--text2);font-size:13px;margin-top:4px}
+.login-card h2{font-size:16px;font-weight:600;margin-bottom:20px}
+
+/* ── FORM ── */
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px;letter-spacing:0.3px;text-transform:uppercase}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:14px;font-family:inherit;transition:border-color .2s,box-shadow .2s;outline:none}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-glow)}
+.form-group select option{background:var(--bg3)}
+.form-group textarea{resize:vertical;min-height:80px}
+.form-check{display:flex;align-items:center;gap:8px;cursor:pointer}
+.form-check input[type=checkbox]{width:16px;height:16px;accent-color:var(--primary);cursor:pointer}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:500;border:none;cursor:pointer;transition:all .2s;letter-spacing:0.1px;white-space:nowrap}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:#3b82f6;box-shadow:0 4px 16px var(--primary-glow)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text);background:var(--bg3)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#dc2626}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{background:#059669}
+.btn-warning{background:var(--warning);color:#000}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn:disabled{opacity:0.5;cursor:not-allowed}
+.btn-full{width:100%;justify-content:center;padding:12px}
+
+/* ── APP LAYOUT ── */
+#app{display:flex;height:100vh;overflow:hidden}
+#app.hidden{display:none}
+
+/* ── SIDEBAR ── */
+#sidebar{width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sidebar-header{padding:20px 16px 16px;border-bottom:1px solid var(--border)}
+.logo-badge{display:flex;align-items:center;gap:10px}
+.logo-badge .icon{width:34px;height:34px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.logo-badge .name{font-weight:700;font-size:15px;letter-spacing:-0.3px}
+.logo-badge .tag{font-size:10px;color:var(--text2);font-family:'JetBrains Mono',monospace}
+.sidebar-user{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.user-avatar{width:32px;height:32px;background:linear-gradient(135deg,#4f46e5,var(--primary));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.user-info .name{font-size:13px;font-weight:600}
+.user-info .role{font-size:10px;color:var(--primary);font-family:'JetBrains Mono',monospace;letter-spacing:0.5px}
+.sidebar-nav{flex:1;padding:8px}
+.nav-section{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1px;padding:16px 10px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;transition:all .15s;margin-bottom:2px;user-select:none}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--primary-glow);color:var(--primary);border:1px solid rgba(79,156,249,0.2)}
+.nav-item .icon{font-size:15px;width:20px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10px;padding:2px 6px;border-radius:10px}
+.sidebar-footer{padding:12px 16px;border-top:1px solid var(--border)}
+
+/* ── MAIN ── */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-title{font-size:16px;font-weight:600;letter-spacing:-0.2px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 6px var(--success);flex-shrink:0}
+#content{flex:1;overflow-y:auto;padding:24px;background:var(--bg)}
+
+/* ── SECTIONS ── */
+.section{display:none}
+.section.active{display:block}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.section-header h2{font-size:18px;font-weight:700;letter-spacing:-0.3px}
+.section-header p{font-size:13px;color:var(--text2);margin-top:2px}
+
+/* ── STATS GRID ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.stat-card .label{font-size:12px;color:var(--text2);font-weight:500;text-transform:uppercase;letter-spacing:0.5px}
+.stat-card .value{font-size:28px;font-weight:700;margin:8px 0 4px;letter-spacing:-1px}
+.stat-card .sub{font-size:12px;color:var(--text3)}
+.stat-card.blue .value{color:var(--primary)}
+.stat-card.green .value{color:var(--success)}
+.stat-card.yellow .value{color:var(--warning)}
+.stat-card.purple .value{color:#a78bfa}
+.stat-icon{font-size:20px;float:right;opacity:0.6}
+
+/* ── TABLE ── */
+.table-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.table-toolbar{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);gap:12px}
+.search-input{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:7px 12px;color:var(--text);font-size:13px;outline:none;width:240px;transition:border-color .2s}
+.search-input:focus{border-color:var(--primary)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{background:var(--bg3);padding:10px 16px;text-align:left;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap}
+tbody tr{border-top:1px solid var(--border);transition:background .15s}
+tbody tr:hover{background:var(--bg3)}
+tbody td{padding:11px 16px;font-size:13px;vertical-align:middle}
+.table-empty{text-align:center;padding:40px;color:var(--text3)}
+.table-empty .icon{font-size:32px;margin-bottom:8px}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:0.3px}
+.badge-blue{background:rgba(79,156,249,0.15);color:var(--primary)}
+.badge-green{background:rgba(16,185,129,0.15);color:var(--success)}
+.badge-yellow{background:rgba(245,158,11,0.15);color:var(--warning)}
+.badge-red{background:rgba(239,68,68,0.15);color:var(--danger)}
+.badge-purple{background:rgba(124,58,237,0.15);color:#a78bfa}
+.badge-gray{background:rgba(148,163,184,0.15);color:var(--text2)}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.hidden{display:none}
+.modal-box{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;width:100%;max-width:540px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 32px 80px rgba(0,0,0,0.7);animation:slideUp .2s ease}
+.modal-box.modal-lg{max-width:700px}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-header h3{font-size:15px;font-weight:700}
+.modal-close{background:none;border:none;color:var(--text2);cursor:pointer;font-size:18px;padding:2px 6px;border-radius:4px;transition:color .15s}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:20px;overflow-y:auto;flex:1}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end}
+
+/* ── TOAST ── */
+#toast-container{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:13px;box-shadow:var(--shadow);min-width:280px;max-width:380px;animation:toastIn .25s ease}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+.toast.success{border-left:3px solid var(--success)}
+.toast.error{border-left:3px solid var(--danger)}
+.toast.info{border-left:3px solid var(--primary)}
+.toast-icon{font-size:16px}
+.toast-msg{flex:1}
+.toast-close{background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px}
+
+/* ── LEDGER ── */
+.ledger-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:16px}
+.ledger-status{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.ledger-status .icon{font-size:36px}
+.ledger-status h3{font-size:18px;font-weight:700}
+.ledger-status p{color:var(--text2);font-size:13px}
+.hash-mono{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--primary);background:var(--bg3);padding:2px 6px;border-radius:4px;word-break:break-all}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:16px}
+.info-item .key{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+.info-item .val{font-size:14px;font-weight:600}
+
+/* ── SPINNER ── */
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── INLINE ── */
+.flex{display:flex}.items-center{align-items:center}.gap-2{gap:8px}.gap-3{gap:12px}.ml-auto{margin-left:auto}
+.text-mono{font-family:'JetBrains Mono',monospace;font-size:12px}
+.text-sm{font-size:12px}.text-muted{color:var(--text2)}
+.mt-4{margin-top:16px}.mb-4{margin-bottom:16px}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.alert{padding:12px 14px;border-radius:8px;font-size:13px;display:flex;align-items:flex-start;gap:10px}
+.alert-danger{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);color:#fca5a5}
+.alert-success{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);color:#6ee7b7}
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN SCREEN ── -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon">💰</div>
+      <h1>MoneyLayer</h1>
+      <p>Orbe Systems · Painel Administrativo</p>
+    </div>
+    <h2>Acesso ao Sistema</h2>
+    <form id="login-form">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="admin@cooperativa.com" required>
+      </div>
+      <div class="form-group">
+        <label>Senha</label>
+        <input type="password" id="login-password" placeholder="••••••••" required>
+      </div>
+      <div id="login-error" class="alert alert-danger mb-4" style="display:none"></div>
+      <button type="submit" class="btn btn-primary btn-full" id="login-btn">Entrar</button>
+    </form>
+    <p class="text-sm text-muted mt-4" style="text-align:center">MoneyLayer v1.0 · Ledger Imutável + PII Criptografado</p>
+  </div>
+</div>
+
+<!-- ── APP ── -->
+<div id="app" class="hidden">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-badge">
+        <div class="icon">💰</div>
+        <div>
+          <div class="name">MoneyLayer</div>
+          <div class="tag">ORBE SYSTEMS</div>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-avatar">?</div>
+      <div class="user-info">
+        <div class="name" id="user-name">...</div>
+        <div class="role" id="user-role">...</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Principal</div>
+      <div class="nav-item active" data-section="dashboard">
+        <span class="icon">📊</span> Dashboard
+      </div>
+      <div class="nav-section">Gestão</div>
+      <div class="nav-item" data-section="cooperados">
+        <span class="icon">👥</span> Cooperados
+      </div>
+      <div class="nav-item" data-section="cobrancas">
+        <span class="icon">📋</span> Cobranças
+      </div>
+      <div class="nav-item" data-section="movimentacoes">
+        <span class="icon">💸</span> Movimentações
+      </div>
+      <div class="nav-section">Segurança</div>
+      <div class="nav-item" data-section="ledger">
+        <span class="icon">⛓️</span> Ledger Audit
+      </div>
+      <div class="nav-item" data-section="webhooks">
+        <span class="icon">📡</span> Webhooks
+      </div>
+      <div class="nav-section">Admin</div>
+      <div class="nav-item" data-section="usuarios">
+        <span class="icon">🔐</span> Usuários
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn btn-ghost btn-sm" onclick="logout()" style="width:100%;justify-content:center">
+        🚪 Sair
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div id="main">
+    <div id="topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-right">
+        <span class="status-dot"></span>
+        <span class="text-sm text-muted">API Online</span>
+        <span id="topbar-time" class="text-sm text-muted text-mono"></span>
+      </div>
+    </div>
+    <div id="content">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="section active" id="section-dashboard">
+        <div class="section-header">
+          <div><h2>Dashboard</h2><p>Visão geral do sistema MoneyLayer</p></div>
+          <button class="btn btn-ghost btn-sm" onclick="loadDashboard()">↻ Atualizar</button>
+        </div>
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card blue"><span class="stat-icon">👥</span><div class="label">Cooperados</div><div class="value" id="stat-cooperados">—</div><div class="sub">Cadastrados no sistema</div></div>
+          <div class="stat-card yellow"><span class="stat-icon">📋</span><div class="label">Cobranças Pendentes</div><div class="value" id="stat-pendentes">—</div><div class="sub">Aguardando pagamento</div></div>
+          <div class="stat-card green"><span class="stat-icon">💸</span><div class="label">Movimentações</div><div class="value" id="stat-movimentacoes">—</div><div class="sub">No ledger imutável</div></div>
+          <div class="stat-card purple"><span class="stat-icon">⛓️</span><div class="label">Ledger</div><div class="value" id="stat-ledger">—</div><div class="sub">Status da cadeia</div></div>
+        </div>
+        <div class="table-card">
+          <div class="table-toolbar"><span style="font-weight:600;font-size:13px">Cobranças Recentes</span></div>
+          <div id="dash-cobrancas-list"><div class="table-empty"><div class="icon">⏳</div>Carregando...</div></div>
+        </div>
+      </div>
+
+      <!-- ── COOPERADOS ── -->
+      <div class="section" id="section-cooperados">
+        <div class="section-header">
+          <div><h2>Cooperados</h2><p>Dados PII criptografados com Fernet AES-128</p></div>
+          <button class="btn btn-primary" onclick="openCoop()">+ Novo Cooperado</button>
+        </div>
+        <div class="table-card">
+          <div class="table-toolbar">
+            <input class="search-input" placeholder="🔍 Buscar cooperado..." oninput="filterTable('coop-table',this.value)">
+            <button class="btn btn-ghost btn-sm" onclick="loadCooperados()">↻ Atualizar</button>
+          </div>
+          <div class="table-wrap">
+            <table id="coop-table">
+              <thead><tr><th>#</th><th>Nome</th><th>CPF</th><th>Linha</th><th>Telefone</th><th>Ingresso</th><th>Ações</th></tr></thead>
+              <tbody id="coop-tbody"><tr><td colspan="7" class="table-empty"><div class="icon">⏳</div>Carregando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── COBRANÇAS ── -->
+      <div class="section" id="section-cobrancas">
+        <div class="section-header">
+          <div><h2>Cobranças</h2><p>Gestão de cobranças e status de pagamento</p></div>
+          <button class="btn btn-primary" onclick="openCobranca()">+ Nova Cobrança</button>
+        </div>
+        <div class="table-card">
+          <div class="table-toolbar">
+            <input class="search-input" placeholder="🔍 Buscar cobrança..." oninput="filterTable('cobr-table',this.value)">
+            <div class="flex gap-2">
+              <select class="search-input" style="width:auto" id="cobr-filter" onchange="loadCobrancas()">
+                <option value="">Todos os status</option>
+                <option>PENDENTE</option><option>LEMBRETE_ENVIADO</option>
+                <option>PAGO</option><option>VENCIDO</option><option>CANCELADO</option>
+              </select>
+              <button class="btn btn-ghost btn-sm" onclick="loadCobrancas()">↻ Atualizar</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="cobr-table">
+              <thead><tr><th>#</th><th>Cooperado</th><th>Descrição</th><th>Valor</th><th>Vencimento</th><th>Status</th><th>Pix TXID</th><th>Ações</th></tr></thead>
+              <tbody id="cobr-tbody"><tr><td colspan="8" class="table-empty"><div class="icon">⏳</div>Carregando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MOVIMENTAÇÕES ── -->
+      <div class="section" id="section-movimentacoes">
+        <div class="section-header">
+          <div><h2>Movimentações</h2><p>Ledger imutável com Hash Chaining SHA-256</p></div>
+          <button class="btn btn-primary" onclick="openMovimentacao()">+ Registrar Pagamento</button>
+        </div>
+        <div class="table-card">
+          <div class="table-toolbar">
+            <input class="search-input" placeholder="🔍 Buscar movimentação..." oninput="filterTable('mov-table',this.value)">
+            <button class="btn btn-ghost btn-sm" onclick="loadMovimentacoes()">↻ Atualizar</button>
+          </div>
+          <div class="table-wrap">
+            <table id="mov-table">
+              <thead><tr><th>#</th><th>Cooperado</th><th>Tipo</th><th>Valor</th><th>Método</th><th>Data</th><th>Hash</th></tr></thead>
+              <tbody id="mov-tbody"><tr><td colspan="7" class="table-empty"><div class="icon">⏳</div>Carregando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── LEDGER ── -->
+      <div class="section" id="section-ledger">
+        <div class="section-header">
+          <div><h2>Ledger Auditoria</h2><p>Verificação de integridade da cadeia de hashes</p></div>
+          <button class="btn btn-primary" onclick="loadLedger()">⛓️ Verificar Cadeia</button>
+        </div>
+        <div id="ledger-result">
+          <div class="ledger-card" style="text-align:center;color:var(--text3)">
+            <div style="font-size:32px;margin-bottom:8px">⛓️</div>
+            <p>Clique em "Verificar Cadeia" para auditar a integridade do ledger</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── WEBHOOKS ── -->
+      <div class="section" id="section-webhooks">
+        <div class="section-header">
+          <div><h2>Webhooks & Auditoria</h2><p>Logs de eventos automáticos do sistema</p></div>
+          <button class="btn btn-ghost btn-sm" onclick="loadWebhooks()">↻ Atualizar</button>
+        </div>
+        <div class="table-card">
+          <div class="table-toolbar">
+            <input class="search-input" placeholder="🔍 Buscar log..." oninput="filterTable('wh-table',this.value)">
+          </div>
+          <div class="table-wrap">
+            <table id="wh-table">
+              <thead><tr><th>Timestamp</th><th>Evento</th><th>Provedor</th><th>Status</th><th>Cooperado</th><th>Mensagem</th></tr></thead>
+              <tbody id="wh-tbody"><tr><td colspan="6" class="table-empty"><div class="icon">⏳</div>Carregando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── USUÁRIOS ── -->
+      <div class="section" id="section-usuarios">
+        <div class="section-header">
+          <div><h2>Usuários do Sistema</h2><p>Controle de acesso RBAC — SUPER_ADMIN, SECRETARIO_GERAL, OPERADOR</p></div>
+          <button class="btn btn-primary" onclick="openUsuario()">+ Novo Usuário</button>
+        </div>
+        <div class="table-card">
+          <div class="table-toolbar">
+            <input class="search-input" placeholder="🔍 Buscar usuário..." oninput="filterTable('usr-table',this.value)">
+            <button class="btn btn-ghost btn-sm" onclick="loadUsuarios()">↻ Atualizar</button>
+          </div>
+          <div class="table-wrap">
+            <table id="usr-table">
+              <thead><tr><th>#</th><th>Nome</th><th>Email</th><th>Role</th><th>Status</th><th>Último Login</th><th>Criado em</th><th>Ações</th></tr></thead>
+              <tbody id="usr-tbody"><tr><td colspan="8" class="table-empty"><div class="icon">⏳</div>Carregando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ── MODAL ── -->
+<div class="modal-overlay hidden" id="modal">
+  <div class="modal-box" id="modal-box">
+    <div class="modal-header">
+      <h3 id="modal-title">Modal</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<!-- ── TOASTS ── -->
+<div id="toast-container"></div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const S = {
+  token: localStorage.getItem('ml_token') || '',
+  user: null,
+  cooperados: [],
+  section: 'dashboard',
+};
+
+// URL relativa = funciona em localhost E em produção (Railway/Render) sem alterar código
+const API = '';
+
+// ============================================================
+// HTTP HELPER
+// ============================================================
+async function req(method, path, body) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(S.token ? { Authorization: `Bearer ${S.token}` } : {}) },
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(API + path, opts);
+  if (r.status === 401) { logout(); throw new Error('Não autorizado'); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || `Erro ${r.status}`);
+  return data;
+}
+
+// ============================================================
+// AUTH
+// ============================================================
+document.getElementById('login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = document.getElementById('login-btn');
+  const err = document.getElementById('login-error');
+  err.style.display = 'none';
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Entrando...';
+  try {
+    const r = await req('POST', '/api/v1/auth/login', {
+      email: document.getElementById('login-email').value,
+      password: document.getElementById('login-password').value,
+    });
+    S.token = r.access_token;
+    localStorage.setItem('ml_token', S.token);
+    await initApp(r);
+  } catch (ex) {
+    err.textContent = '❌ ' + (ex.message || 'Credenciais inválidas');
+    err.style.display = 'flex';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Entrar';
+  }
+});
+
+async function initApp(loginData) {
+  try {
+    const me = loginData || await req('GET', '/api/v1/auth/me');
+    S.user = me;
+    document.getElementById('user-name').textContent = me.nome || me.email || '—';
+    document.getElementById('user-role').textContent = me.role || '—';
+    document.getElementById('user-avatar').textContent = (me.nome || me.email || 'U')[0].toUpperCase();
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').classList.remove('hidden');
+    navigate('dashboard');
+    startClock();
+  } catch { logout(); }
+}
+
+function logout() {
+  S.token = '';
+  S.user = null;
+  localStorage.removeItem('ml_token');
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-password').value = '';
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+const TITLES = { dashboard:'Dashboard', cooperados:'Cooperados', cobrancas:'Cobranças', movimentacoes:'Movimentações', ledger:'Ledger Auditoria', webhooks:'Webhooks & Auditoria', usuarios:'Usuários' };
+
+function navigate(name) {
+  S.section = name;
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  document.querySelector(`[data-section="${name}"]`)?.classList.add('active');
+  document.getElementById('topbar-title').textContent = TITLES[name] || name;
+  const loaders = { dashboard: loadDashboard, cooperados: loadCooperados, cobrancas: loadCobrancas, movimentacoes: loadMovimentacoes, ledger: () => {}, webhooks: loadWebhooks, usuarios: loadUsuarios };
+  loaders[name]?.();
+}
+document.querySelectorAll('.nav-item').forEach(el => el.addEventListener('click', () => navigate(el.dataset.section)));
+
+function startClock() {
+  const el = document.getElementById('topbar-time');
+  setInterval(() => { el.textContent = new Date().toLocaleTimeString('pt-BR'); }, 1000);
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+async function loadDashboard() {
+  try {
+    const [coops, movs, cobrs, ledger] = await Promise.allSettled([
+      req('GET', '/api/v1/cooperados?limit=1000'),
+      req('GET', '/api/v1/movimentacoes?limit=1000'),
+      req('GET', '/api/v1/cobrancas?limit=1000'),
+      req('GET', '/api/v1/ledger/auditoria'),
+    ]);
+    document.getElementById('stat-cooperados').textContent = coops.value?.length ?? '—';
+    document.getElementById('stat-movimentacoes').textContent = movs.value?.length ?? '—';
+    const pendentes = cobrs.value?.filter(c => c.status === 'PENDENTE').length ?? '—';
+    document.getElementById('stat-pendentes').textContent = pendentes;
+    const ls = ledger.value?.status;
+    document.getElementById('stat-ledger').textContent = ls === 'VALIDO' ? '✅' : ls === 'CORROMPIDO' ? '❌' : ls === 'VAZIO' ? '○' : '—';
+    // recentes
+    const recent = (cobrs.value || []).slice(0, 8);
+    document.getElementById('dash-cobrancas-list').innerHTML = recent.length ? `
+      <table style="width:100%"><thead><tr><th>ID</th><th>Descrição</th><th>Valor</th><th>Vencimento</th><th>Status</th></tr></thead><tbody>
+      ${recent.map(c => `<tr>
+        <td><span class="text-mono">#${c.id}</span></td>
+        <td>${c.descricao}</td>
+        <td class="text-mono">R$ ${Number(c.valor).toLocaleString('pt-BR',{minimumFractionDigits:2})}</td>
+        <td>${fmtDate(c.data_vencimento)}</td>
+        <td>${statusBadge(c.status)}</td>
+      </tr>`).join('')}
+      </tbody></table>` : '<div class="table-empty"><div class="icon">📋</div>Nenhuma cobrança ainda</div>';
+  } catch(e) { toast('Erro ao carregar dashboard: ' + e.message, 'error'); }
+}
+
+// ============================================================
+// COOPERADOS
+// ============================================================
+async function loadCooperados() {
+  try {
+    S.cooperados = await req('GET', '/api/v1/cooperados?limit=500');
+    renderCooperados(S.cooperados);
+  } catch(e) { toast('Erro ao carregar cooperados: ' + e.message, 'error'); }
+}
+
+function renderCooperados(list) {
+  document.getElementById('coop-tbody').innerHTML = list.length ? list.map(c => `
+    <tr>
+      <td><span class="text-mono">#${c.id}</span></td>
+      <td><strong>${c.nome || '—'}</strong></td>
+      <td class="text-mono">${maskCpf(c.cpf)}</td>
+      <td><span class="badge badge-blue">${c.linha_financiamento || '—'}</span></td>
+      <td class="text-mono">${c.telefone || '—'}</td>
+      <td>${fmtDate(c.data_ingresso)}</td>
+      <td class="flex gap-2">
+        <button class="btn btn-ghost btn-sm" onclick="openCoop(${c.id})">✏️ Editar</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCoop(${c.id},'${esc(c.nome)}')">🗑</button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="7" class="table-empty"><div class="icon">👥</div>Nenhum cooperado cadastrado</td></tr>';
+}
+
+function openCoop(id) {
+  const c = id ? S.cooperados.find(x => x.id == id) : null;
+  modal('👤 ' + (id ? 'Editar Cooperado' : 'Novo Cooperado'), `
+    <div class="form-row">
+      <div class="form-group"><label>Nome Completo*</label><input id="c-nome" value="${esc(c?.nome||'')}"></div>
+      <div class="form-group"><label>CPF*</label><input id="c-cpf" placeholder="000.000.000-00" value="${esc(c?.cpf||'')}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>NIS / PIS</label><input id="c-nis" value="${esc(c?.nis||'')}"></div>
+      <div class="form-group"><label>LOAS</label><input id="c-loas" value="${esc(c?.loas||'')}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Linha de Financiamento*</label>
+        <select id="c-linha">
+          ${['FGTS','FDS','FAR','SBPE'].map(l=>`<option ${c?.linha_financiamento===l?'selected':''}>${l}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label>Matrícula Correios</label><input id="c-mat" value="${esc(c?.matricula_correios||'')}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Telefone WhatsApp</label><input id="c-tel" placeholder="+5511999999999" value="${esc(c?.telefone||'')}"></div>
+      <div class="form-group"><label>Microcefalia</label><input id="c-micro" value="${esc(c?.microcefalia||'')}"></div>
+    </div>
+    <div class="form-group"><label class="form-check"><input type="checkbox" id="c-chefe" ${c?.chefe_familia_solo?'checked':''}> Chefe de família solo</label></div>
+  `, [
+    { label: id ? '💾 Salvar' : '➕ Criar', cls: 'btn-primary', action: () => saveCoop(id) },
+    { label: 'Cancelar', cls: 'btn-ghost', action: closeModal },
+  ], 'modal-lg');
+}
+
+async function saveCoop(id) {
+  const body = {
+    nome: v('c-nome'), cpf: v('c-cpf'), nis: v('c-nis') || null, loas: v('c-loas') || null,
+    microcefalia: v('c-micro') || null, linha_financiamento: v('c-linha'),
+    matricula_correios: v('c-mat') || null, telefone: v('c-tel') || null,
+    chefe_familia_solo: document.getElementById('c-chefe').checked,
+  };
+  if (!body.nome || !body.cpf) { toast('Nome e CPF são obrigatórios', 'error'); return; }
+  try {
+    if (id) await req('PUT', `/api/v1/cooperados/${id}`, body);
+    else await req('POST', '/api/v1/cooperados', body);
+    toast(id ? 'Cooperado atualizado!' : 'Cooperado criado com sucesso!', 'success');
+    closeModal(); loadCooperados();
+  } catch(e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function deleteCoop(id, nome) {
+  if (!confirm(`Excluir cooperado "${nome}"? Esta ação é irreversível.`)) return;
+  try { await req('DELETE', `/api/v1/cooperados/${id}`); toast('Cooperado excluído', 'success'); loadCooperados(); }
+  catch(e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ============================================================
+// COBRANÇAS
+// ============================================================
+async function loadCobrancas() {
+  try {
+    const data = await req('GET', '/api/v1/cobrancas?limit=200');
+    const filter = document.getElementById('cobr-filter').value;
+    const filtered = filter ? data.filter(c => c.status === filter) : data;
+    document.getElementById('cobr-tbody').innerHTML = filtered.length ? filtered.map(c => `
+      <tr>
+        <td><span class="text-mono">#${c.id}</span></td>
+        <td><span class="text-mono">#${c.cooperado_id}</span></td>
+        <td class="truncate">${c.descricao}</td>
+        <td class="text-mono"><strong>R$ ${Number(c.valor).toLocaleString('pt-BR',{minimumFractionDigits:2})}</strong></td>
+        <td>${fmtDate(c.data_vencimento)}</td>
+        <td>${statusBadge(c.status)}</td>
+        <td class="text-mono">${c.pix_txid ? `<span class="truncate" title="${c.pix_txid}">${c.pix_txid.slice(0,12)}...</span>` : '—'}</td>
+        <td class="flex gap-2">
+          <button class="btn btn-ghost btn-sm" onclick="openCobranca(${JSON.stringify(c).replace(/"/g,'&quot;')})">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteCobranca(${c.id})">🗑</button>
+        </td>
+      </tr>`).join('') : '<tr><td colspan="8" class="table-empty"><div class="icon">📋</div>Nenhuma cobrança encontrada</td></tr>';
+  } catch(e) { toast('Erro ao carregar cobranças: ' + e.message, 'error'); }
+}
+
+function openCobranca(c) {
+  if (typeof c === 'string') c = JSON.parse(c);
+  modal('📋 ' + (c ? 'Editar Cobrança' : 'Nova Cobrança'), `
+    <div class="form-group"><label>Cooperado ID*</label><input id="cb-coop" type="number" value="${c?.cooperado_id||''}"></div>
+    <div class="form-group"><label>Descrição*</label><input id="cb-desc" value="${esc(c?.descricao||'')}"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Valor (R$)*</label><input id="cb-val" type="number" step="0.01" value="${c?.valor||''}"></div>
+      <div class="form-group"><label>Vencimento*</label><input id="cb-data" type="date" value="${c?.data_vencimento||''}"></div>
+    </div>
+    <div class="form-group"><label>Pix TXID (opcional)</label><input id="cb-txid" value="${esc(c?.pix_txid||'')}"></div>
+  `, [
+    { label: c ? '💾 Salvar' : '➕ Criar', cls: 'btn-primary', action: () => saveCobranca(c?.id) },
+    { label: 'Cancelar', cls: 'btn-ghost', action: closeModal },
+  ]);
+}
+
+async function saveCobranca(id) {
+  const body = {
+    cooperado_id: parseInt(v('cb-coop')), descricao: v('cb-desc'),
+    valor: parseFloat(v('cb-val')), data_vencimento: v('cb-data'),
+    pix_txid: v('cb-txid') || null,
+  };
+  if (!body.cooperado_id || !body.descricao || !body.valor || !body.data_vencimento) { toast('Preencha todos os campos obrigatórios', 'error'); return; }
+  try {
+    if (id) await req('PUT', `/api/v1/cobrancas/${id}`, body);
+    else await req('POST', '/api/v1/cobrancas', body);
+    toast(id ? 'Cobrança atualizada!' : 'Cobrança criada!', 'success');
+    closeModal(); loadCobrancas();
+  } catch(e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function deleteCobranca(id) {
+  if (!confirm(`Excluir cobrança #${id}?`)) return;
+  try { await req('DELETE', `/api/v1/cobrancas/${id}`); toast('Cobrança excluída', 'success'); loadCobrancas(); }
+  catch(e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ============================================================
+// MOVIMENTAÇÕES
+// ============================================================
+async function loadMovimentacoes() {
+  try {
+    const data = await req('GET', '/api/v1/movimentacoes?limit=200');
+    document.getElementById('mov-tbody').innerHTML = data.length ? data.map(m => `
+      <tr>
+        <td><span class="text-mono">#${m.id}</span></td>
+        <td><span class="text-mono">#${m.cooperado_id}</span></td>
+        <td>${m.tipo_taxa}</td>
+        <td class="text-mono"><strong>R$ ${Number(m.valor).toLocaleString('pt-BR',{minimumFractionDigits:2})}</strong></td>
+        <td>${m.metodo_pagamento ? `<span class="badge badge-blue">${m.metodo_pagamento}</span>` : '—'}</td>
+        <td class="text-mono">${fmtDateTime(m.data_pagamento)}</td>
+        <td><span class="hash-mono" title="${m.hash_atual}">${m.hash_atual?.slice(0,16)}...</span></td>
+      </tr>`).join('') : '<tr><td colspan="7" class="table-empty"><div class="icon">💸</div>Nenhuma movimentação</td></tr>';
+  } catch(e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function openMovimentacao() {
+  modal('💸 Registrar Movimentação', `
+    <div class="alert alert-danger mb-4">⚠️ Movimentações são <strong>imutáveis</strong>. Revise os dados antes de confirmar.</div>
+    <div class="form-group"><label>Cooperado ID*</label><input id="mv-coop" type="number"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Tipo de Taxa*</label>
+        <select id="mv-tipo">
+          <option>Cota-Parte</option><option>Taxa Adm</option><option>Doação</option><option>Outro</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Valor (R$)*</label><input id="mv-val" type="number" step="0.01"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Método de Pagamento</label>
+        <select id="mv-met"><option value="">—</option><option>PIX</option><option>POS</option><option>TED</option><option>Dinheiro</option></select>
+      </div>
+      <div class="form-group"><label>ID Gateway</label><input id="mv-gw" placeholder="ID da Efí/StarkBank"></div>
+    </div>
+  `, [
+    { label: '⛓️ Registrar no Ledger', cls: 'btn-primary', action: saveMovimentacao },
+    { label: 'Cancelar', cls: 'btn-ghost', action: closeModal },
+  ]);
+}
+
+async function saveMovimentacao() {
+  const body = {
+    cooperado_id: parseInt(v('mv-coop')), tipo_taxa: v('mv-tipo'),
+    valor: parseFloat(v('mv-val')), metodo_pagamento: v('mv-met') || null,
+    id_transacao_gateway: v('mv-gw') || null,
+  };
+  if (!body.cooperado_id || !body.valor) { toast('Cooperado e valor são obrigatórios', 'error'); return; }
+  try {
+    const r = await req('POST', '/api/v1/movimentacoes', body);
+    toast(`Movimentação #${r.id} registrada! Hash: ${r.hash_atual?.slice(0,16)}...`, 'success');
+    closeModal(); loadMovimentacoes();
+  } catch(e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ============================================================
+// LEDGER
+// ============================================================
+async function loadLedger() {
+  document.getElementById('ledger-result').innerHTML = '<div class="ledger-card" style="text-align:center"><div class="spinner"></div><p style="margin-top:12px;color:var(--text2)">Verificando cadeia...</p></div>';
+  try {
+    const d = await req('GET', '/api/v1/ledger/auditoria');
+    const isValid = d.status === 'VALIDO';
+    const isEmpty = d.status === 'VAZIO';
+    document.getElementById('ledger-result').innerHTML = `
+      <div class="ledger-card">
+        <div class="ledger-status">
+          <div class="icon">${isValid ? '✅' : isEmpty ? '○' : '❌'}</div>
+          <div>
+            <h3 style="color:${isValid ? 'var(--success)' : isEmpty ? 'var(--text2)' : 'var(--danger)'}">${d.status}</h3>
+            <p>${d.mensagem || (d.erros_encontrados ? `${d.erros_encontrados} erro(s) encontrado(s)` : '')}</p>
+          </div>
+        </div>
+        <div class="info-grid">
+          <div class="info-item"><div class="key">Total de Transações</div><div class="val">${d.total_transacoes ?? '0'}</div></div>
+          ${d.ultimo_hash ? `<div class="info-item"><div class="key">Último Hash</div><div class="val hash-mono">${d.ultimo_hash?.slice(0,32)}...</div></div>` : ''}
+          ${d.erros_encontrados ? `<div class="info-item"><div class="key">Erros</div><div class="val" style="color:var(--danger)">${d.erros_encontrados}</div></div>` : ''}
+        </div>
+        ${d.detalhes?.length ? `<div class="mt-4"><strong style="font-size:13px">Detalhes dos Erros:</strong>
+          ${d.detalhes.map(e => `<div class="alert alert-danger mt-4">TX #${e.transacao_id}: ${e.problema}<br><span class="hash-mono">Esperado: ${e.esperado?.slice(0,32)}...</span></div>`).join('')}
+        </div>` : ''}
+      </div>`;
+  } catch(e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ============================================================
+// WEBHOOKS / LOGS DE AUDITORIA
+// ============================================================
+async function loadWebhooks() {
+  try {
+    // Tenta carregar logs de auditoria (pode não ter endpoint público)
+    // Fallback: mostra mensagem orientativa
+    document.getElementById('wh-tbody').innerHTML = `
+      <tr><td colspan="6" class="table-empty">
+        <div class="icon">📡</div>
+        <p>Logs de webhooks são registrados no banco <code>logs_auditoria</code></p>
+        <p class="mt-4" style="font-size:11px;color:var(--text3)">Endpoint de liquidação: POST /webhooks/pix/liquidacao</p>
+        <p style="font-size:11px;color:var(--text3)">Efí: POST /webhooks/efi | StarkBank: POST /webhooks/starkbank</p>
+      </td></tr>`;
+  } catch(e) {}
+}
+
+// ============================================================
+// USUÁRIOS
+// ============================================================
+let _usuarios = [];
+async function loadUsuarios() {
+  try {
+    _usuarios = await req('GET', '/api/v1/usuarios?limit=200');
+    renderUsuarios(_usuarios);
+  } catch(e) { toast('Erro ao carregar usuários: ' + e.message, 'error'); }
+}
+
+function renderUsuarios(list) {
+  document.getElementById('usr-tbody').innerHTML = list.length ? list.map(u => `
+    <tr>
+      <td><span class="text-mono">#${u.id}</span></td>
+      <td><strong>${esc(u.nome)}</strong></td>
+      <td class="text-mono">${esc(u.email)}</td>
+      <td>${roleBadge(u.role)}</td>
+      <td>${u.ativo ? '<span class="badge badge-green">Ativo</span>' : '<span class="badge badge-gray">Inativo</span>'}</td>
+      <td class="text-mono">${u.last_login ? fmtDateTime(u.last_login) : '—'}</td>
+      <td class="text-mono">${fmtDateTime(u.created_at)}</td>
+      <td class="flex gap-2">
+        <button class="btn btn-ghost btn-sm" onclick="openUsuario(${u.id})">✏️ Editar</button>
+        ${u.ativo ? `<button class="btn btn-danger btn-sm" onclick="deleteUsuario(${u.id},'${esc(u.email)}')">🚫</button>` : '<span class="badge badge-gray">Inativo</span>'}
+      </td>
+    </tr>`).join('') : '<tr><td colspan="8" class="table-empty"><div class="icon">🔐</div>Nenhum usuário</td></tr>';
+}
+
+function openUsuario(id) {
+  const u = id ? _usuarios.find(x => x.id == id) : null;
+  modal('🔐 ' + (id ? 'Editar Usuário' : 'Novo Usuário'), `
+    <div class="form-row">
+      <div class="form-group"><label>Nome Completo*</label><input id="u-nome" value="${esc(u?.nome||'')}"></div>
+      <div class="form-group"><label>Email*</label><input id="u-email" type="email" value="${esc(u?.email||'')}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>${id ? 'Nova Senha (deixe vazio para não alterar)' : 'Senha*'}</label><input id="u-pass" type="password" placeholder="mínimo 8 caracteres"></div>
+      <div class="form-group"><label>Role*</label>
+        <select id="u-role">
+          <option value="OPERADOR" ${u?.role==='OPERADOR'?'selected':''}>OPERADOR</option>
+          <option value="SECRETARIO_GERAL" ${u?.role==='SECRETARIO_GERAL'?'selected':''}>SECRETARIO_GERAL</option>
+          <option value="SUPER_ADMIN" ${u?.role==='SUPER_ADMIN'?'selected':''}>SUPER_ADMIN</option>
+        </select>
+      </div>
+    </div>
+    ${id ? `<div class="form-group"><label class="form-check"><input type="checkbox" id="u-ativo" ${u?.ativo?'checked':''}> Usuário ativo</label></div>` : ''}
+    <div class="alert alert-danger mt-4">🔐 Roles: SUPER_ADMIN = acesso total | SECRETARIO_GERAL = gestão | OPERADOR = somente leitura</div>
+  `, [
+    { label: id ? '💾 Salvar' : '➕ Criar', cls: 'btn-primary', action: () => saveUsuario(id) },
+    { label: 'Cancelar', cls: 'btn-ghost', action: closeModal },
+  ]);
+}
+
+async function saveUsuario(id) {
+  const body = { nome: v('u-nome'), email: v('u-email'), role: v('u-role') };
+  const pass = v('u-pass');
+  if (pass) body.password = pass;
+  if (id) body.ativo = document.getElementById('u-ativo')?.checked;
+  if (!body.nome || !body.email) { toast('Nome e email são obrigatórios', 'error'); return; }
+  if (!id && !pass) { toast('Senha é obrigatória para novo usuário', 'error'); return; }
+  try {
+    if (id) await req('PUT', `/api/v1/usuarios/${id}`, body);
+    else await req('POST', '/api/v1/usuarios', body);
+    toast(id ? 'Usuário atualizado!' : 'Usuário criado!', 'success');
+    closeModal(); loadUsuarios();
+  } catch(e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function deleteUsuario(id, email) {
+  if (!confirm(`Desativar usuário "${email}"? Ele não poderá mais fazer login.`)) return;
+  try { await req('DELETE', `/api/v1/usuarios/${id}`); toast('Usuário desativado', 'success'); loadUsuarios(); }
+  catch(e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ============================================================
+// MODAL HELPER
+// ============================================================
+function modal(title, body, buttons, cls = '') {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = body;
+  document.getElementById('modal-footer').innerHTML = buttons.map((b, i) =>
+    `<button class="btn ${b.cls}" id="modal-btn-${i}">${b.label}</button>`).join('');
+  buttons.forEach((b, i) => document.getElementById(`modal-btn-${i}`).addEventListener('click', b.action));
+  const box = document.getElementById('modal-box');
+  box.className = 'modal-box ' + cls;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+// ============================================================
+// TOAST
+// ============================================================
+function toast(msg, type = 'info') {
+  const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span class="toast-icon">${icons[type]}</span><span class="toast-msg">${msg}</span><button class="toast-close" onclick="this.parentElement.remove()">✕</button>`;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(() => t.remove(), 4500);
+}
+
+// ============================================================
+// TABLE FILTER
+// ============================================================
+function filterTable(tableId, q) {
+  const rows = document.querySelectorAll(`#${tableId} tbody tr`);
+  const lq = q.toLowerCase();
+  rows.forEach(r => r.style.display = r.textContent.toLowerCase().includes(lq) ? '' : 'none');
+}
+
+// ============================================================
+// UTILITIES
+// ============================================================
+const v = id => document.getElementById(id)?.value?.trim() || '';
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const maskCpf = cpf => cpf ? cpf.replace(/(\d{3})\d{3}(\d{3})(\d{2})/, '$1.***.***-$3') : '—';
+
+function fmtDate(s) {
+  if (!s) return '—';
+  try { return new Date(s).toLocaleDateString('pt-BR'); } catch { return s; }
+}
+function fmtDateTime(s) {
+  if (!s) return '—';
+  try { return new Date(s).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); } catch { return s; }
+}
+
+function statusBadge(s) {
+  const map = { PENDENTE: 'badge-yellow', LEMBRETE_ENVIADO: 'badge-blue', PAGO: 'badge-green', VENCIDO: 'badge-red', CANCELADO: 'badge-gray' };
+  return `<span class="badge ${map[s]||'badge-gray'}">${s}</span>`;
+}
+function roleBadge(r) {
+  const map = { SUPER_ADMIN: 'badge-purple', SECRETARIO_GERAL: 'badge-blue', OPERADOR: 'badge-gray' };
+  return `<span class="badge ${map[r]||'badge-gray'}">${r}</span>`;
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+(async () => {
+  if (S.token) {
+    try { await initApp(); } catch { logout(); }
+  }
+})();
+</script>
+</body>
+</html>

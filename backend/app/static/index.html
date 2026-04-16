@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoneyLayer - Dashboard Administrativo</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>MoneyLayer</h1>
+            <p>Dashboard Administrativo - Orbe Systems</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="showTab('cooperados')">Cooperados</button>
+            <button class="tab-btn" onclick="showTab('cobrancas')">Cobranças</button>
+            <button class="tab-btn" onclick="showTab('movimentacoes')">Movimentações</button>
+        </nav>
+
+        <!-- Cooperados Tab -->
+        <section id="cooperados" class="tab-content active">
+            <div class="section-header">
+                <h2>Gerenciar Cooperados</h2>
+                <button class="btn btn-primary" onclick="openModal('cooperado-modal')">+ Novo Cooperado</button>
+            </div>
+            
+            <div class="table-container">
+                <table id="cooperados-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>CPF</th>
+                            <th>Telefone</th>
+                            <th>Saldo Devedor</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cooperados-list">
+                        <tr><td colspan="6">Carregando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Cobranças Tab -->
+        <section id="cobrancas" class="tab-content">
+            <div class="section-header">
+                <h2>Gerenciar Cobranças</h2>
+                <button class="btn btn-primary" onclick="openModal('cobranca-modal')">+ Nova Cobrança</button>
+            </div>
+            
+            <div class="table-container">
+                <table id="cobrancas-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cooperado</th>
+                            <th>Descrição</th>
+                            <th>Valor</th>
+                            <th>Vencimento</th>
+                            <th>Status</th>
+                            <th>TXID</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cobrancas-list">
+                        <tr><td colspan="8">Carregando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Movimentações Tab -->
+        <section id="movimentacoes" class="tab-content">
+            <div class="section-header">
+                <h2>Movimentações Financeiras</h2>
+            </div>
+            
+            <div class="table-container">
+                <table id="movimentacoes-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cooperado</th>
+                            <th>Tipo</th>
+                            <th>Valor</th>
+                            <th>Data Pagamento</th>
+                            <th>Hash</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="movimentacoes-list">
+                        <tr><td colspan="7">Carregando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal: Novo Cooperado -->
+    <div id="cooperado-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('cooperado-modal')">&times;</span>
+            <h2 id="cooperado-modal-title">Novo Cooperado</h2>
+            <form id="cooperado-form" onsubmit="saveCooperado(event)">
+                <input type="hidden" id="cooperado-id">
+                
+                <div class="form-group">
+                    <label for="cooperado-nome">Nome Completo:</label>
+                    <input type="text" id="cooperado-nome" required placeholder="João da Silva">
+                </div>
+                
+                <div class="form-group">
+                    <label for="cooperado-cpf">CPF:</label>
+                    <input type="text" id="cooperado-cpf" required placeholder="123.456.789-00">
+                </div>
+                
+                <div class="form-group">
+                    <label for="cooperado-telefone">Telefone:</label>
+                    <input type="tel" id="cooperado-telefone" required placeholder="+55 11 98765-4321">
+                </div>
+                
+                <div class="form-group">
+                    <label for="cooperado-email">Email:</label>
+                    <input type="email" id="cooperado-email" placeholder="joao@email.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="cooperado-endereco">Endereço:</label>
+                    <textarea id="cooperado-endereco" rows="3" placeholder="Rua, número, bairro, cidade - UF"></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('cooperado-modal')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Nova Cobrança -->
+    <div id="cobranca-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('cobranca-modal')">&times;</span>
+            <h2 id="cobranca-modal-title">Nova Cobrança</h2>
+            <form id="cobranca-form" onsubmit="saveCobranca(event)">
+                <input type="hidden" id="cobranca-id">
+                
+                <div class="form-group">
+                    <label for="cobranca-cooperado">Cooperado:</label>
+                    <select id="cobranca-cooperado" required>
+                        <option value="">Selecione um cooperado</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="cobranca-descricao">Descrição:</label>
+                    <input type="text" id="cobranca-descricao" required placeholder="Taxa de condomínio - Janeiro/2024">
+                </div>
+                
+                <div class="form-group">
+                    <label for="cobranca-valor">Valor (R$):</label>
+                    <input type="number" id="cobranca-valor" step="0.01" required placeholder="150.00">
+                </div>
+                
+                <div class="form-group">
+                    <label for="cobranca-vencimento">Data de Vencimento:</label>
+                    <input type="date" id="cobranca-vencimento" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="cobranca-txid">TXID Pix:</label>
+                    <input type="text" id="cobranca-txid" placeholder="ID da transação Pix (opcional)">
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('cobranca-modal')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="/static/dashboard.js"></script>
+</body>
+</html>

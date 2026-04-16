@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+gunicorn
+sqlalchemy
+psycopg2-binary
+cryptography
+pydantic
+pydantic-settings
+python-dotenv
+boto3
+redis
+celery[redis]
+python-multipart
+PyJWT
+bcrypt
+passlib[bcrypt]
+alembic

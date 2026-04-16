@@ -1,0 +1,74 @@
+# ==========================================
+# MoneyLayer — .gitignore
+# Orbe Systems
+# ==========================================
+
+# Segurança — NUNCA commitar com dados reais
+.env
+*.env
+.env.*
+!.env.example
+
+# Banco de dados local
+*.db
+*.sqlite
+*.sqlite3
+celery_broker.db
+moneylayer.db
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv/
+.env/
+
+# Build / Distribution
+dist/
+build/
+*.egg-info/
+*.egg
+.eggs/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Celery
+celerybeat-schedule
+celerybeat-schedule.db
+
+# Scripts de setup local
+setup_completo.py
+setup.ps1
+reset-db.ps1
+start.ps1
+start-worker.ps1
+start-beat.ps1
